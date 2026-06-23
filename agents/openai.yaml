@@ -1,0 +1,7 @@
+interface:
+  display_name: "前端性能优化器"
+  short_description: "基于 Lighthouse 和真实测量的前端性能优化流程"
+  default_prompt: "Use $perf-optimizer to audit and optimize this frontend project's Lighthouse performance and Best Practices scores."
+
+policy:
+  allow_implicit_invocation: true
