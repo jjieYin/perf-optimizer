@@ -20,9 +20,19 @@ Frontend performance optimization skill for Lighthouse audits, Core Web Vitals a
 - Chrome DevTools MCP 可用时，用它做页面导航、trace、network、DOM、截图和 insight 辅助定位。
 - MCP 不可用时，降级为 Lighthouse CLI + 源码/构建配置分析。
 - 从真实测量结果中筛选 Top 问题，而不是套用固定优化清单。
+- 默认采用人工参与的分步确认模式：每一步完成后都会展示产物、风险和下一步计划，并询问是否继续。
 - 输出用户可选择的优化建议，再执行确认后的修改。
 - 复测并对比优化前后结果。
 - 在目标项目中生成 `perf-record/`，保存轻量 Markdown 记录和原始 Lighthouse JSON artifacts。
+- 正式测量前先执行工具检查，缺少必要工具时先引导用户安装或选择降级。
+
+## v1.0.1 变化 / What Changed in v1.0.1
+
+- 新增 `PRECHECK`：正式测量前先检查 Node/npm、Lighthouse CLI、Chrome DevTools MCP 或等价浏览器控制能力。
+- 默认改为分步确认模式：每个 Step 完成后暂停，展示产物、发现、风险和下一步计划，等待用户确认再继续。
+- 工具缺失时只做安装引导，不默认自动安装或修改用户环境。
+- Chrome DevTools MCP 不可用时，可以选择先配置 MCP，也可以使用 Lighthouse CLI 降级模式继续。
+- 记录模板增加 `用户确认` 字段，用于追踪继续、修改、跳过、停止或选择了哪些优化项。
 
 ## 依赖 / Requirements
 
@@ -40,6 +50,8 @@ Frontend performance optimization skill for Lighthouse audits, Core Web Vitals a
 Chrome DevTools MCP 是增强能力，不是硬依赖。没有 MCP 时，这个 skill 仍然可以用 Lighthouse CLI 做基础审计和分析，但 trace 级诊断和浏览器辅助定位会弱一些。
 
 ## 工具安装与检查 / Tool Setup
+
+skill 会在正式流程开始前执行 `PRECHECK`。它只做检查和引导，不会默认替你安装工具。涉及全局安装、MCP 配置或浏览器授权时，会先说明影响并等待你确认。
 
 ### 1. Lighthouse CLI
 
@@ -172,11 +184,26 @@ npm run preview
 请优化这个微前端项目的首屏性能，重点关注 LCP、TBT 和重复依赖。
 ```
 
-### 4. 典型执行结果
+### 4. 分步确认模式
 
-skill 会先生成项目性能画像，然后测量页面、分析问题、输出建议。用户确认后才执行代码修改和复测。
+skill 默认不会一条指令跑完整个流程。它会先检查 Node/npm、Lighthouse CLI 和 Chrome DevTools MCP 能力；工具状态确认后，才生成项目性能画像。每个阶段都会重复这个节奏：
 
-目标项目中会生成：
+```text
+完成当前 Step -> 展示产物/发现/风险 -> 询问是否继续 -> 用户确认后进入下一步
+```
+
+你可以回复：
+
+- `继续`：进入下一步
+- `修改`：修正当前阶段产物
+- `跳过`：记录原因并跳到指定步骤
+- `停止`：保留当前记录并生成阶段性总结
+
+如果你确实想让它连续执行，需要在初始指令中明确说明“全自动执行”或“不需要逐步确认”。即便如此，选择优化项、修改代码、复测恶化、进入第 4/5 轮前仍会暂停确认。
+
+### 5. 典型执行结果
+
+用户逐步确认后，目标项目中会生成：
 
 ```text
 perf-record/
@@ -186,7 +213,7 @@ perf-record/
 └── artifacts/
 ```
 
-### 5. 只分析已有 Lighthouse JSON
+### 6. 只分析已有 Lighthouse JSON
 
 如果你已经有 Lighthouse JSON 报告，也可以只做分析：
 
@@ -206,7 +233,7 @@ node path/to/perf-optimizer/scripts/parse-lighthouse.js path/to/report.json
 node path/to/perf-optimizer/scripts/parse-lighthouse.js path/to/report.json --json
 ```
 
-### 6. 没有 Chrome DevTools MCP 时
+### 7. 没有 Chrome DevTools MCP 时
 
 如果当前环境没有 Chrome DevTools MCP，也可以继续使用：
 
@@ -245,10 +272,10 @@ perf-optimizer/
 ## 主流程 / Workflow
 
 ```text
-PROFILE -> MEASURE -> ANALYZE -> SUGGEST -> EXECUTE -> VERIFY -> RECORD
+PRECHECK -> PROFILE -> MEASURE -> ANALYZE -> SUGGEST -> EXECUTE -> VERIFY -> RECORD
 ```
 
-`PROFILE` 只执行一次，用来建立性能优化所需的最小项目上下文。其余步骤按轮次循环。
+`PRECHECK` 和 `PROFILE` 各执行一次。`PRECHECK` 检查工具和降级选择，`PROFILE` 建立性能优化所需的最小项目上下文。其余步骤按轮次循环。
 
 默认优化 3 轮，最多 5 轮。第 3 轮后如果还未达标，只在剩余问题同时满足“高收益、项目可控、低风险”时继续第 4/5 轮。
 

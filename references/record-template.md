@@ -18,7 +18,7 @@ Markdown 记录步骤、决策和结论；原始 Lighthouse JSON 和其他大体
 
 ## 记录原则
 
-- 每个阶段都要有痕迹：PROFILE、MEASURE、ANALYZE、SUGGEST、EXECUTE、VERIFY、RECORD 至少各一行。
+- 每个阶段都要有痕迹：PRECHECK、PROFILE、MEASURE、ANALYZE、SUGGEST、EXECUTE、VERIFY、RECORD 至少各一行。
 - 每行只记录关键动作、产出、状态和证据位置，不写长篇过程。
 - 具体审计明细、完整 URL 列表、完整 trace 数据放 artifacts 或原始工具输出，不贴进 Markdown。
 - 决策必须可追溯：每个 Top 问题要能追到 Lighthouse audit、MCP trace insight、资源 URL 或源码位置。
@@ -61,6 +61,14 @@ perf-record/
 - Dev server：{URL 或端口}
 - 认证方式：{无/表单登录/SSO/token/其他}
 
+## 工具状态
+
+- Node/npm：{可用/不可用，版本}
+- Lighthouse CLI：{可用/不可用，版本或处理方式}
+- Chrome DevTools MCP：{可用/不可用/降级}
+- 降级影响：{无/缺少 trace insight/缺少 browser navigation/其他}
+- 用户选择：{继续/先配置工具/降级继续/停止}
+
 ## 测量范围
 
 | 页面 | URL | 类型 | 备注 |
@@ -96,17 +104,18 @@ perf-record/
 
 ## 步骤日志
 
-每个阶段一行，保持短。`证据/产物` 写文件、命令摘要、artifact 或关键引用。
+每个阶段一行，保持短。`证据/产物` 写文件、命令摘要、artifact 或关键引用。`用户确认` 记录该 Step 完成后的人工决策，不能空缺。
 
-| Step | 动作 | 证据/产物 | 状态 | 备注 |
-|------|------|-----------|------|------|
-| PROFILE | {生成/复用项目画像} | summary.md | {完成/跳过} | {关键假设或阻塞} |
-| MEASURE | {baseline 测量页面} | artifacts/{baseline json} | {完成/失败/降级} | {MCP/CLI/登录说明} |
-| ANALYZE | {筛选候选问题} | Top 问题表 | {完成} | {候选数量/合并规则} |
-| SUGGEST | {输出建议并等待选择} | 建议表/用户选择 | {完成/等待} | {选择编号} |
-| EXECUTE | {执行改动} | 文件改动表/构建结果 | {完成/失败/跳过} | {失败原因或跳过原因} |
-| VERIFY | {复测同页面同条件} | artifacts/{verify json} | {完成/失败/降级} | {是否可比} |
-| RECORD | {更新总结和下一步} | 本文件/summary.md | {完成} | {继续/停止} |
+| Step | 动作 | 证据/产物 | 状态 | 用户确认 | 备注 |
+|------|------|-----------|------|----------|------|
+| PRECHECK | {检查 Node/npm、Lighthouse、MCP} | summary.md/工具输出 | {完成/失败/降级} | {继续/配置工具/降级/停止} | {工具状态和降级影响} |
+| PROFILE | {生成/复用项目画像} | summary.md | {完成/跳过} | {继续/修改/跳过/停止} | {关键假设或阻塞} |
+| MEASURE | {baseline 测量页面} | artifacts/{baseline json} | {完成/失败/降级} | {继续/修改/跳过/停止} | {MCP/CLI/登录说明} |
+| ANALYZE | {筛选候选问题} | Top 问题表 | {完成} | {继续/修改/跳过/停止} | {候选数量/合并规则} |
+| SUGGEST | {输出建议并等待选择} | 建议表/用户选择 | {完成/等待} | {选择编号/修改/停止} | {选择编号} |
+| EXECUTE | {执行改动} | 文件改动表/构建结果 | {完成/失败/跳过} | {继续/修改/停止} | {失败原因或跳过原因} |
+| VERIFY | {复测同页面同条件} | artifacts/{verify json} | {完成/失败/降级} | {继续/修改/停止} | {是否可比} |
+| RECORD | {更新总结和下一步} | 本文件/summary.md | {完成} | {下一轮/最终报告/停止} | {继续/停止} |
 
 ## 测量条件
 
